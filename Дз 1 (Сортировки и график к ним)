@@ -1,0 +1,77 @@
+import random
+import time
+import matplotlib.pyplot as plt
+## 1. Сортировка кучей (сложность O(N logN))
+def heapify(arr, n, i):
+    largest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+
+    if left < n and arr[left] > arr[largest]:
+        largest = left
+
+    if right < n and arr[right] > arr[largest]:
+        largest = right
+
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+
+
+def heap_sort(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+    for i in range(n - 1, 0, -1):
+        arr[i], arr[0] = arr[0], arr[i]
+        heapify(arr, i, 0)
+
+## 2. Сортировка вставками (сложность O(n^2))
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+
+        arr[j + 1] = key
+
+## 3. Сравнительный график времени сортировки выборок чисел двумя способами
+sizes = [100, 500, 1000, 1500, 2500, 4000]
+repeats = 5
+
+heap_times = []
+insertion_times = []
+
+for size in sizes:
+    heap_total = 0
+    insertion_total = 0
+
+    for _ in range(repeats):
+        arr = [random.randint(0, 100000) for _ in range(size)]
+
+        arr_heap = arr[:]     
+        arr_insert = arr[:]
+
+        start = time.time()
+        heap_sort(arr_heap)
+        heap_total += time.time() - start
+
+        start = time.time()
+        insertion_sort(arr_insert)
+        insertion_total += time.time() - start
+
+    heap_times.append(heap_total / repeats)
+    insertion_times.append(insertion_total / repeats)
+
+plt.figure(figsize=(10, 6))
+plt.plot(sizes, heap_times, marker='o', label="Сортировка кучей (O(N log N))")
+plt.plot(sizes, insertion_times, marker='s', label="Сортировка вставками (O(N²))")
+plt.title("Зависимость времени сортировки от размера выборки")
+plt.xlabel("Размер выборки")
+plt.ylabel("Среднее время, сек")
+plt.legend()
+plt.grid()
+plt.show()
